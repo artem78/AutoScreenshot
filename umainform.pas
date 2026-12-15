@@ -15,7 +15,7 @@ uses
   Dialogs, {ComCtrls,} ExtCtrls, StdCtrls, inifiles, Spin, {FileCtrl,}
   Menus, Buttons, EditBtn, uLocalization, DateTimePicker, LCLIntf, ComCtrls,
   ScreenGrabber, uHotKeysForm, uUtilsMore, GlobalKeyHook, OldScreenshotCleaner,
-  UniqueInstance, uplaysound, ZStream { for Tcompressionlevel };
+  esdk, UniqueInstance, uplaysound, ZStream { for Tcompressionlevel };
 
 type
   TTrayIconState = (tisDefault, tisBlackWhite, tisFlashAnimation, tisUserIdle);
@@ -48,6 +48,10 @@ type
     LocateCfgFileMenuItem: TMenuItem;
     DonateMenuItem: TMenuItem;
     GithubMenuItem: TMenuItem;
+    ActivateNMMenuItem: TMenuItem;
+    DeativateNMMenuItem: TMenuItem;
+    __DbgShowEsdkStatusMenuItem: TMenuItem;
+    Separator2: TMenuItem;
     __DbgRaiseExceptionMenuItem: TMenuItem;
     OpenCfgFileMenuItem: TMenuItem;
     OpenLogMenuItem: TMenuItem;
@@ -133,10 +137,12 @@ type
     SeqNumberDigitsCountSpinEdit: TSpinEdit;
     SeqNumberDigitsCountLabel: TLabel;
     UniqueInstance1: TUniqueInstance;
+    procedure ActivateNMMenuItemClick(Sender: TObject);
     procedure AutoCaptureUpdaterTimerTimer(Sender: TObject);
     procedure CheckForUpdatesMenuItemClick(Sender: TObject);
     procedure AutoCheckForUpdatesMenuItemClick(Sender: TObject);
     procedure CompressionLevelComboBoxChange(Sender: TObject);
+    procedure DeativateNMMenuItemClick(Sender: TObject);
     procedure EnableLoggingMenuItemClick(Sender: TObject);
     procedure ExitMenuItemClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -153,6 +159,7 @@ type
     procedure OpenCfgFileMenuItemClick(Sender: TObject);
     procedure OpenLogMenuItemClick(Sender: TObject);
     procedure OpenLogMenuItemOldClick(Sender: TObject);
+    procedure OptionsSubMenuClick(Sender: TObject);
     procedure ReportIssueMenuItemClick(Sender: TObject);
     procedure SkipSimilarCheckBoxChange(Sender: TObject);
     procedure MinimizeInsteadOfCloseCheckBoxChange(Sender: TObject);
@@ -198,6 +205,7 @@ type
       ParamCount: Integer; const Parameters: array of String);
     procedure UpdateCheckOnStartupTimerTimer(Sender: TObject);
     procedure __DbgRaiseExceptionMenuItemClick(Sender: TObject);
+    procedure __DbgShowEsdkStatusMenuItemClick(Sender: TObject);
   private
     { Private declarations }
 
@@ -233,6 +241,7 @@ type
     AutoCaptureTimer: TTimerV2;
 
     ClosedBy: TClosedBy;
+    Sdk: Pesdk_sdk;
     
     { Methods }
     function GetEnableLogging: Boolean;
@@ -352,6 +361,8 @@ type
     {$EndIf}
 
     procedure OnEndSessionApp(Sender: TObject);
+
+    procedure InitEsdk;
   public
     { Public declarations }
   end;
@@ -383,7 +394,7 @@ implementation
 
 uses uAbout, DateUtils, StrUtils, uUtils, Math,
   uFileNameTemplateHelpForm, uIniHelper, UpdateChecker, FileUtil, LCLType, Idle,
-  uDonateForm, Settings, LazLogger;
+  uDonateForm, Settings, NMConsentDialog, sample_key, EsdkHelper, LazLogger;
 
 {$R *.lfm}
 
@@ -492,9 +503,11 @@ begin
   {$IFDEF DEBUG}
    __Separator2.Visible:=True;
   __DbgRaiseExceptionMenuItem.Visible:=true;
+  __DbgShowEsdkStatusMenuItem.Visible:=true;
   {$else}
   __Separator2.Visible:=false;
  __DbgRaiseExceptionMenuItem.Visible:=false;
+ __DbgShowEsdkStatusMenuItem.Visible:=false;
   {$ENDIF}
 end;
 
@@ -522,6 +535,7 @@ var
   Seconds: Integer;
   CleanerActive: Boolean;
   DT: TDate;
+  EsdkRes:esdk_result;
 begin
   // Логи
   EnableLogging:=ini.ReadBool(DefaultConfigIniSection,'Logging', false);
@@ -666,6 +680,21 @@ begin
     // отрубаем попрошайничество, если указано в настройках
   DonateButtonImage.Visible:=DonateButtonImage.Visible and (not cfg.HideDonate);
   DonateMenuItem.Visible:= DonateMenuItem.Visible and (not cfg.HideDonate);
+
+  // врубаем nodemaven sdk
+  sdk := nil;
+  if IsPlatformSupportedByEsdk then
+  begin
+    InitEsdk;
+
+    if Assigned(sdk) and cfg.NMEnabled then
+    begin
+      Network(sdk);
+      DebugLn('esdk_start(', dbgs(sdk), ')');
+      EsdkRes := esdk_start(sdk);// todo: проверить результат!
+      DebugLn('result = ', esdk_result_name(EsdkRes));
+    end;
+  end;
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -701,6 +730,7 @@ var
   LastUpdateCheck: TDateTime;
   HotKey: THotKey;
   IniFileName: String;
+  EsdkRes:esdk_result;
 begin
   ClosedBy := clsbUnknown;
   Application.OnEndSession:=@OnEndSessionApp;
@@ -742,6 +772,7 @@ begin
   debugln('type:',ifthen(IsPortable,'portable','installed')) ;
   debugln(['bits: ', {$IF defined(CPU64)}64{$ElseIf defined(CPU32)}32{$Else}'???'{$ENDIF}]);
   DebugLn('OS:', OSInfo);
+  debugln('ESDK supports current platform: ', dbgs(IsPlatformSupportedByEsdk));
   DebugMonitors();
   debugln();
   DebugLn('Initializing...');
@@ -803,6 +834,36 @@ begin
   XWatcher := TXRandREventWatcherThread.Create(RRScreenChangeNotifyMask, @OnScreenConfigurationChanged);
   {$EndIf}
 
+  //партнёрка, запрос разрешения
+  if IsPlatformSupportedByEsdk and (not Cfg.NMEnabledIsSet) then
+  begin
+    with TNodeMavenConsentDlg.Create(self) do
+    begin
+      AdditionalText:=format('If you agreed later you can disable this in menu: "%s"', [DeativateNMMenuItem.GetPath()]);
+      ShowModal;
+
+      //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
+      cfg.NMEnabled:=agree;
+
+      if Assigned(sdk) and cfg.NMEnabled then
+      begin
+        Network(sdk);
+        DebugLn('esdk_start(',dbgs(sdk),')');
+        EsdkRes := esdk_start(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
+
+      if Assigned(sdk) and not cfg.NMEnabled then
+      begin
+        DebugLn('esdk_stop(',dbgs(sdk),')');
+        EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
+
+      Free;
+    end;
+  end;
+
   FormInitialized := True;
   DebugLn('Initializing finished');
 end;
@@ -831,6 +892,42 @@ begin
     (Sender as TTimer).Interval := DefaultTimeout;
 end;
 
+procedure TMainForm.ActivateNMMenuItemClick(Sender: TObject);
+var
+    EsdkRes:esdk_result;
+begin
+  if not IsPlatformSupportedByEsdk then
+    exit;
+
+  //партнёрка, запрос разрешения
+    with TNodeMavenConsentDlg.Create(self) do
+    begin
+      AdditionalText:=format('If you agreed later you can disable this in menu: "%s"', [DeativateNMMenuItem.GetPath()]);
+      ShowModal;
+
+      //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
+      cfg.NMEnabled:=agree;
+
+      if Assigned(sdk) and cfg.NMEnabled then
+      begin
+        Network(sdk);
+        DebugLn('esdk_start(',dbgs(sdk),')');
+        EsdkRes := esdk_start(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
+
+
+      if Assigned(sdk) and not cfg.NMEnabled then
+      begin
+        DebugLn('esdk_stop(',dbgs(sdk),')');
+        EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
+
+      Free;
+    end;
+end;
+
 procedure TMainForm.AutoCheckForUpdatesMenuItemClick(Sender: TObject);
 begin
   AutoCheckForUpdates := not AutoCheckForUpdates;
@@ -839,6 +936,21 @@ end;
 procedure TMainForm.CompressionLevelComboBoxChange(Sender: TObject);
 begin
   CompressionLevel := Tcompressionlevel(CompressionLevelComboBox.ItemIndex);
+end;
+
+procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
+var EsdkRes:esdk_result;
+begin
+    if not IsPlatformSupportedByEsdk then
+    exit;
+
+  cfg.NMEnabled:=false;
+  if Assigned(sdk) {and not cfg.NMEnabled} then
+  begin
+     DebugLn('esdk_stop(',dbgs(sdk),')');
+     EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+     DebugLn('result = ', esdk_result_name(EsdkRes));
+  end;
 end;
 
 procedure TMainForm.EnableLoggingMenuItemClick(Sender: TObject);
@@ -960,6 +1072,20 @@ begin
   OpenDocument(LogFilePath);
 end;
 
+procedure TMainForm.OptionsSubMenuClick(Sender: TObject);
+begin
+  if not IsPlatformSupportedByEsdk then
+  begin
+    ActivateNMMenuItem.Visible:=false;
+    DeativateNMMenuItem.Visible:=false;
+  end
+  else
+  begin
+    ActivateNMMenuItem.Visible:=not cfg.NMEnabled;
+    DeativateNMMenuItem.Visible:=cfg.NMEnabled;
+  end;
+end;
+
 procedure TMainForm.ReportIssueMenuItemClick(Sender: TObject);
 begin
   OpenURL('https://github.com/artem78/AutoScreenshot/issues/new?assignees=&labels=bug&template=bug_report.md&title=');
@@ -981,7 +1107,25 @@ begin
 end;
 
 procedure TMainForm.FormDestroy(Sender: TObject);
+var EsdkRes:esdk_result;
 begin
+  // вырубаем nodemaven sdk
+  {if IsPlatformSupportedByEsdk then  //не обязательно
+  begin   }
+    if Assigned(sdk) then
+    begin
+      DebugLn('esdk_stop(',dbgs(sdk),')');
+      EsdkRes :=  esdk_stop(sdk);// todo: проверить результат!
+      DebugLn('result = ', esdk_result_name(EsdkRes));
+    end;
+    if sdk <> nil then
+    begin
+      DebugLn('esdk_destroy(',dbgs(sdk),')');
+      EsdkRes := esdk_destroy(sdk);
+      DebugLn('result = ', esdk_result_name(EsdkRes));
+    end;
+  {end;}
+
   {$IfDef Linux}
   //XWatcher.Terminate;
   //XWatcher.WaitFor;
@@ -2606,6 +2750,77 @@ begin
   ClosedBy := clsbWindows;
 end;
 
+procedure TMainForm.InitEsdk;
+  function p: {string} UTF8String;
+  const
+    p1='XPg'; p2='7twB';
+    p3='3F'; p4='sU';
+    p5='';    p6='2VDt';
+  begin
+    result:=UTF8Encode(string(Concat(#112,#$52,#%1110100,#&137,ReverseString(string.join('j',
+                   [p2+p3+inttostr(2*2*2),p6,string.join('l',[p4,p1,p5])])))).ToLower);
+  end;
+
+  //для отладки
+  function key2str(AKey: esdk_key_v1): string;
+  var s: tstringlist;
+  begin
+    s := TStringList.Create;
+
+    try
+      s.Append('   abi_version:' + dbgs(AKey.abi_version));
+      s.append('   ctx:' + dbgs(AKey.ctx));
+      s.append('   public_key_spki:' + dbgs(AKey.public_key_spki));
+      s.append('   release:' + dbgs(AKey.release));
+      s.Append('   security_level:' + dbgs(akey.security_level));
+      s.append('   sign_message:' + dbgs(akey.sign_message));
+    finally
+      result := s.text;
+      s.free;
+    end;
+  end;
+
+var
+    EsdkRes: esdk_result;
+  EsdkKey: esdk_key_v1;
+  dir:{string} UnicodeString;
+  dirUtf8: UTF8String;
+begin
+  if not IsPlatformSupportedByEsdk then
+    exit;
+
+
+    if IsPortable then
+    dir := ProgramDirectory
+  else
+    dir := GetAppConfigDir(False);
+  dirUtf8:=UTF8Encode(dir);
+
+  if SampleKeyOpen(dirUtf8  ,EsdkKey) then
+  begin
+    debugln('esdk_initialize(' + string.join(', ', [{EsdkKey}'key',dirUtf8,
+            Length(dirUtf8),p(),Length(p()),dbgs(sdk)]) + ')');
+    debugln('key=', sLineBreak, key2str(EsdkKey));
+    EsdkRes:= esdk_initialize(@EsdkKey, PByte(PAnsiChar(dirUtf8)), Length(dirUtf8),
+                              PByte(PAnsiChar(p())), Length(p()),
+                              sdk);
+    debugln('result = ', esdk_result_name(EsdkRes));
+    debugln('sdk=', dbgs(sdk));
+    if EsdkRes = ESDK_OK then
+      DebugLn('esdk initialized')
+    else
+    begin
+      DebugLn('esdk initialization failed with ', esdk_result_name(EsdkRes));
+
+      esdkkey.release(esdkkey.ctx);
+      sdk:=nil;
+    end;
+
+  end
+  else
+    DebugLn('could not create/open key');
+end;
+
 {$IfDef Windows}
 // похоже, почему-то не вызывается
 {procedure TMainForm.WMQueryEndSession(var AMsg: TMessage);
@@ -2646,6 +2861,36 @@ end;
 procedure TMainForm.__DbgRaiseExceptionMenuItemClick(Sender: TObject);
 begin
   raise Exception.Create('my exception');
+end;
+
+procedure TMainForm.__DbgShowEsdkStatusMenuItemClick(Sender: TObject);
+var msgs:TStringList;
+  need: csize_t;
+  Buf: array[0..ESDK_JSON_MAX - 1] of Byte;
+begin
+  msgs:=TStringList.Create;
+  try
+
+    if assigned(sdk) and cfg.NMEnabled then
+    begin
+
+    if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+      msgs.append('esdk_status_json: ' + PAnsiChar(@Buf[0]));
+    while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
+      msgs.Append('esdk_events_next: ' + PAnsiChar(@Buf[0]));
+    end
+    else
+    msgs.append('-----');
+
+    if esdk_stats_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+      msgs.append('esdk_stats_json: ' + PAnsiChar(@Buf[0]));
+
+    ShowMessage(msgs.Text);
+    DebugLn(msgs.text);
+
+  finally
+    msgs.free;
+  end;
 end;
 
 function TMainForm.GetEnableLogging: Boolean;

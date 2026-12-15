@@ -21,6 +21,8 @@ type
     procedure SetIncludeCursor(AVal: boolean);
     function GetIncludeCursor: boolean;
     function GetHideDonate: boolean;
+    function GetNMEnabled: boolean;
+    procedure SetNMEnabled(AVal: boolean);
 
 
   public
@@ -34,6 +36,8 @@ type
 
     property IncludeCursor: boolean read GetIncludeCursor write SetIncludeCursor;
     property HideDonate: Boolean read GetHideDonate;
+    property NMEnabled: boolean read GetNMEnabled write SetNMEnabled;
+    function NMEnabledIsSet: boolean;
 
     // debug, только чтение
     function Debug_ProgramVersion: string;
@@ -80,6 +84,16 @@ begin
   Result := ini.ReadBool(DEFAULT_INI_SECTION, 'HideDonate', False);
 end;
 
+function TSettings.GetNMEnabled: boolean;
+begin
+  result := ini.ReadBool(DEFAULT_INI_SECTION, 'NMEnabled', false);
+end;
+
+procedure TSettings.SetNMEnabled(AVal: boolean);
+begin
+  ini.WriteBool(DEFAULT_INI_SECTION, 'NMEnabled', aval);
+end;
+
 constructor TSettings.Create;
 var
   IniFileName:string;
@@ -99,6 +113,11 @@ begin
   Ini.free;
 
   inherited Destroy;
+end;
+
+function TSettings.NMEnabledIsSet: boolean;
+begin
+ result:=ini.ValueExists(DEFAULT_INI_SECTION, 'NMEnabled');
 end;
 
 function TSettings.Debug_ProgramVersion: string;

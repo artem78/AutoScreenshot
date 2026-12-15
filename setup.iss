@@ -83,6 +83,8 @@ Source: "{#X64Dir}\libavif.dll";         DestDir: "{app}"; Flags: ignoreversion;
 Source: "{#X64Dir}\libdav1d.dll";        DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode;
 Source: "{#X64Dir}\libwinpthread-1.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode;
 Source: "{#X64Dir}\rav1e.dll";           DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode;
+;Source: "{#X64Dir}\esdk_native.dll";     DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode;
+Source: "esdk\libraries\windows\x64\esdk_native.dll";     DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode;
 
 ; Place all x86 files here, first one should be marked 'solidbreak'
 Source: "{#X86Dir}\AutoScreenshot.exe";  DestDir: "{app}"; Flags: ignoreversion solidbreak; Check: not Is64BitInstallMode;

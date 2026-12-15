@@ -66,3 +66,6 @@ lib/
 /DEBUILD.sh
 /build
 /local.properties
+
+#esdk
+key.blob

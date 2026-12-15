@@ -7,7 +7,7 @@ unit uUtilsMore;
 interface
 
 uses
-  Classes, SysUtils, StdCtrls, CustomTimer;
+  Classes, SysUtils, StdCtrls, CustomTimer, menus;
 
 type
 
@@ -79,11 +79,18 @@ type
     property OnStopTimer;}
   end;
 
+  { TMenuItemHelper }
+
+  TMenuItemHelper = type helper for TMenuItem
+  public
+    function GetPath(const ADelimiter: string = ' / '): string;
+  end;
+
 implementation
 
 uses
-  RegExpr, StrUtils, DateUtils, Menus {for ShortCutToKey}, LCLProc, LCLType, Graphics, LCLIntf,
-  Math, BGRABitmap, BGRABitmapTypes;
+  RegExpr, StrUtils, DateUtils, LCLProc, LCLType, Graphics, LCLIntf,
+  Win32WSMenus, Math, BGRABitmap, BGRABitmapTypes;
 
 type
   { TJoinInteger }
@@ -142,6 +149,30 @@ end;
 operator<>(HotKey1, Hotkey2: THotKey): Boolean;
 begin
   Result := not (HotKey1 = Hotkey2);
+end;
+
+{ TMenuItemHelper }
+
+function TMenuItemHelper.GetPath(const ADelimiter: string): string;
+var
+  item: TMenuItem;
+  s: TStringList;
+begin
+  s:=TStringList.Create;
+  try
+    item := self;
+    repeat
+      s.Append(item.Caption);
+      item := item.parent
+    until not Assigned(item);
+
+    if s.Strings[s.Count-1].IsEmpty then s.Delete(s.Count-1); //удаляем пустую строчку в конце
+
+    result:=string.Join(ADelimiter, s.Reverse.ToStringArray);
+
+  finally
+    s.free;
+  end;
 end;
 
 { TTimerV2 }
