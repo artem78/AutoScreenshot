@@ -383,7 +383,7 @@ implementation
 
 uses uAbout, DateUtils, StrUtils, uUtils, Math,
   uFileNameTemplateHelpForm, uIniHelper, UpdateChecker, FileUtil, LCLType, Idle,
-  uDonateForm, Settings, LazLogger;
+  uDonateForm, Settings, NMConsentDialog, LazLogger;
 
 {$R *.lfm}
 
@@ -802,6 +802,20 @@ begin
   // Enable monitor confuguration changed updates in Linux
   XWatcher := TXRandREventWatcherThread.Create(RRScreenChangeNotifyMask, @OnScreenConfigurationChanged);
   {$EndIf}
+
+  //партнёрка, запрос разрешения
+  if not Cfg.NMProgramAgreeIsSet then
+  begin
+    with TNodeMavenConsentDlg.Create(self) do
+    begin
+      ShowModal;
+
+      //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
+      cfg.NMProgramAgree:=agree;
+
+      Free;
+    end;
+  end;
 
   FormInitialized := True;
   DebugLn('Initializing finished');

@@ -1,0 +1,46 @@
+object NodeMavenConsentDlg: TNodeMavenConsentDlg
+  Left = 268
+  Height = 170
+  Top = 250
+  Width = 355
+  AutoSize = True
+  BorderStyle = bsDialog
+  ChildSizing.LeftRightSpacing = 10
+  ChildSizing.TopBottomSpacing = 10
+  ChildSizing.HorizontalSpacing = 10
+  ChildSizing.VerticalSpacing = 10
+  ClientHeight = 170
+  ClientWidth = 355
+  Constraints.MaxWidth = 400
+  Constraints.MinWidth = 400
+  OnShow = FormShow
+  Position = poMainFormCenter
+  LCLVersion = '2.2.4.0'
+  object Label1: TLabel
+    Left = 10
+    Height = 106
+    Top = 10
+    Width = 335
+    Align = alClient
+    Caption = 'NodeMaven will use a small amount of your device''s available resources to download public data from the Internet. Participation is optional but helps the team keep working on this application full time. You can opt out at any time. Accepting indicates that you agree to the licence and privacy policy.'
+    ParentColor = False
+    WordWrap = True
+  end
+  object ButtonPanel1: TButtonPanel
+    Left = 10
+    Height = 34
+    Top = 126
+    Width = 335
+    OKButton.Name = 'OKButton'
+    OKButton.Caption = 'I agree'
+    OKButton.OnClick = OKButtonClick
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.Caption = 'I disagree'
+    TabOrder = 0
+    ShowButtons = [pbOK, pbCancel]
+  end
+end

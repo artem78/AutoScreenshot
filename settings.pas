@@ -21,6 +21,8 @@ type
     procedure SetIncludeCursor(AVal: boolean);
     function GetIncludeCursor: boolean;
     function GetHideDonate: boolean;
+    function GetNMProgramAgree: boolean;
+    procedure SetNMProgramAgree(AVal: boolean);
 
 
   public
@@ -34,6 +36,8 @@ type
 
     property IncludeCursor: boolean read GetIncludeCursor write SetIncludeCursor;
     property HideDonate: Boolean read GetHideDonate;
+    property NMProgramAgree: boolean read GetNMProgramAgree write SetNMProgramAgree;
+    function NMProgramAgreeIsSet: boolean;
 
     // debug, только чтение
     function Debug_ProgramVersion: string;
@@ -80,6 +84,16 @@ begin
   Result := ini.ReadBool(DEFAULT_INI_SECTION, 'HideDonate', False);
 end;
 
+function TSettings.GetNMProgramAgree: boolean;
+begin
+  result := ini.ReadBool(DEFAULT_INI_SECTION, 'NMProgramAgree', false);
+end;
+
+procedure TSettings.SetNMProgramAgree(AVal: boolean);
+begin
+  ini.WriteBool(DEFAULT_INI_SECTION, 'NMProgramAgree', aval);
+end;
+
 constructor TSettings.Create;
 var
   IniFileName:string;
@@ -99,6 +113,11 @@ begin
   Ini.free;
 
   inherited Destroy;
+end;
+
+function TSettings.NMProgramAgreeIsSet: boolean;
+begin
+ result:=ini.ValueExists(DEFAULT_INI_SECTION, 'NMProgramAgree');
 end;
 
 function TSettings.Debug_ProgramVersion: string;

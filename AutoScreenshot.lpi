@@ -444,7 +444,7 @@ end;"/>
         <PackageName Value="LCL"/>
       </Item7>
     </RequiredPackages>
-    <Units Count="22">
+    <Units Count="23">
       <Unit0>
         <Filename Value="AutoScreenshot.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -564,6 +564,13 @@ end;"/>
         <Filename Value="libs\lazarus-exception-logger\UExceptionLogger.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit21>
+      <Unit22>
+        <Filename Value="nmconsentdialog.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="NodeMavenConsentDlg"/>
+        <ResourceBaseClass Value="Form"/>
+        <UnitName Value="NMConsentDialog"/>
+      </Unit22>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
