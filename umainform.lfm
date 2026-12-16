@@ -839,6 +839,7 @@ object MainForm: TMainForm
     end
     object OptionsSubMenu: TMenuItem
       Caption = 'Options'
+      OnClick = OptionsSubMenuClick
       object LanguageSubMenu: TMenuItem
         Caption = 'Language'
         SubMenuImages = LangFlagImageList
@@ -850,6 +851,17 @@ object MainForm: TMainForm
       object HotKetsSettingsMenuItem: TMenuItem
         Caption = 'Edit hotkeys...'
         OnClick = HotKetsSettingsMenuItemClick
+      end
+      object Separator2: TMenuItem
+        Caption = '-'
+      end
+      object ActivateNMMenuItem: TMenuItem
+        Caption = 'Allow NodeMaven to share network'
+        OnClick = ActivateNMMenuItemClick
+      end
+      object DeativateNMMenuItem: TMenuItem
+        Caption = 'Disallow NodeMaven to share network'
+        OnClick = DeativateNMMenuItemClick
       end
     end
     object DebugMenuItem: TMenuItem

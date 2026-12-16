@@ -48,6 +48,9 @@ type
     LocateCfgFileMenuItem: TMenuItem;
     DonateMenuItem: TMenuItem;
     GithubMenuItem: TMenuItem;
+    ActivateNMMenuItem: TMenuItem;
+    DeativateNMMenuItem: TMenuItem;
+    Separator2: TMenuItem;
     __DbgRaiseExceptionMenuItem: TMenuItem;
     OpenCfgFileMenuItem: TMenuItem;
     OpenLogMenuItem: TMenuItem;
@@ -133,10 +136,12 @@ type
     SeqNumberDigitsCountSpinEdit: TSpinEdit;
     SeqNumberDigitsCountLabel: TLabel;
     UniqueInstance1: TUniqueInstance;
+    procedure ActivateNMMenuItemClick(Sender: TObject);
     procedure AutoCaptureUpdaterTimerTimer(Sender: TObject);
     procedure CheckForUpdatesMenuItemClick(Sender: TObject);
     procedure AutoCheckForUpdatesMenuItemClick(Sender: TObject);
     procedure CompressionLevelComboBoxChange(Sender: TObject);
+    procedure DeativateNMMenuItemClick(Sender: TObject);
     procedure EnableLoggingMenuItemClick(Sender: TObject);
     procedure ExitMenuItemClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -153,6 +158,7 @@ type
     procedure OpenCfgFileMenuItemClick(Sender: TObject);
     procedure OpenLogMenuItemClick(Sender: TObject);
     procedure OpenLogMenuItemOldClick(Sender: TObject);
+    procedure OptionsSubMenuClick(Sender: TObject);
     procedure ReportIssueMenuItemClick(Sender: TObject);
     procedure SkipSimilarCheckBoxChange(Sender: TObject);
     procedure MinimizeInsteadOfCloseCheckBoxChange(Sender: TObject);
@@ -845,6 +851,20 @@ begin
     (Sender as TTimer).Interval := DefaultTimeout;
 end;
 
+procedure TMainForm.ActivateNMMenuItemClick(Sender: TObject);
+begin
+  //партнёрка, запрос разрешения
+    with TNodeMavenConsentDlg.Create(self) do
+    begin
+      ShowModal;
+
+      //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
+      cfg.NMProgramAgree:=agree;
+
+      Free;
+    end;
+end;
+
 procedure TMainForm.AutoCheckForUpdatesMenuItemClick(Sender: TObject);
 begin
   AutoCheckForUpdates := not AutoCheckForUpdates;
@@ -853,6 +873,11 @@ end;
 procedure TMainForm.CompressionLevelComboBoxChange(Sender: TObject);
 begin
   CompressionLevel := Tcompressionlevel(CompressionLevelComboBox.ItemIndex);
+end;
+
+procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
+begin
+  cfg.NMProgramAgree:=false;
 end;
 
 procedure TMainForm.EnableLoggingMenuItemClick(Sender: TObject);
@@ -972,6 +997,12 @@ end;
 procedure TMainForm.OpenLogMenuItemOldClick(Sender: TObject);
 begin
   OpenDocument(LogFilePath);
+end;
+
+procedure TMainForm.OptionsSubMenuClick(Sender: TObject);
+begin
+  ActivateNMMenuItem.Visible:=not cfg.NMProgramAgree;
+  DeativateNMMenuItem.Visible:=cfg.NMProgramAgree;
 end;
 
 procedure TMainForm.ReportIssueMenuItemClick(Sender: TObject);

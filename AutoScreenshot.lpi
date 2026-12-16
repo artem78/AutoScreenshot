@@ -568,6 +568,7 @@ end;"/>
         <Filename Value="nmconsentdialog.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="NodeMavenConsentDlg"/>
+        <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="NMConsentDialog"/>
       </Unit22>
