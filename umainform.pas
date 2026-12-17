@@ -392,7 +392,7 @@ implementation
 
 uses uAbout, DateUtils, StrUtils, uUtils, Math,
   uFileNameTemplateHelpForm, uIniHelper, UpdateChecker, FileUtil, LCLType, Idle,
-  uDonateForm, Settings, NMConsentDialog, sample_key, LazLogger;
+  uDonateForm, Settings, NMConsentDialog, sample_key, EsdkHelper, LazLogger;
 
 {$R *.lfm}
 
@@ -680,7 +680,10 @@ begin
   InitEsdk;
 
   if Assigned(sdk) and cfg.NMProgramAgree then
+  begin
+    Network(sdk);
     esdk_start(sdk);// todo: проверить результат!
+  end;
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -829,7 +832,10 @@ begin
       cfg.NMProgramAgree:=agree;
 
       if Assigned(sdk) and cfg.NMProgramAgree then
+      begin
+        Network(sdk);
         esdk_start(sdk);// todo: проверить результат!
+      end;
 
       if Assigned(sdk) and not cfg.NMProgramAgree then
         esdk_stop(sdk);// todo: проверить результат!
@@ -877,7 +883,10 @@ begin
       cfg.NMProgramAgree:=agree;
 
       if Assigned(sdk) and cfg.NMProgramAgree then
+      begin
+        Network(sdk);
         esdk_start(sdk);// todo: проверить результат!
+      end;
 
 
       if Assigned(sdk) and not cfg.NMProgramAgree then

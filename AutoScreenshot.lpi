@@ -444,7 +444,7 @@ end;"/>
         <PackageName Value="LCL"/>
       </Item7>
     </RequiredPackages>
-    <Units Count="25">
+    <Units Count="26">
       <Unit0>
         <Filename Value="AutoScreenshot.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -580,6 +580,11 @@ end;"/>
         <Filename Value="esdk\sample_key.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit24>
+      <Unit25>
+        <Filename Value="esdk\esdkhelper.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="EsdkHelper"/>
+      </Unit25>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
