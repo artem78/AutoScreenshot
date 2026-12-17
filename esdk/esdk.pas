@@ -113,4 +113,13 @@ begin
   if (r >= ESDK_OK) and (r <= ESDK_UNAVAILABLE) then Result := Names[r] else Result := '?';
 end;
 
+{var
+  dll: TLibHandle = nil;
+
+initialization;
+  dll = LoadLibrary(ESDK_LIB);
+
+finalization;
+  FreeLibrary(ESDK_LIB);}
+
 end.

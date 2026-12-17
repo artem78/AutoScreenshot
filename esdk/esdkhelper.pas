@@ -16,12 +16,19 @@ interface
 uses esdk;
 
 function Network(sdk: Pesdk_sdk): Boolean;
+function IsPlatformSupportedByEsdk: boolean;
 
 implementation
 
 uses
   {$IFDEF FPC}Windows, SysUtils{$ELSE}Winapi.Windows, System.SysUtils{$ENDIF},
-  {esdk,} sample_key;
+  {esdk,} sample_key
+
+    {$IfDef Windows}
+  ,Win32Proc
+  {$endif}
+
+  ;
 
 type
   PIP_ADDR_STRING = ^IP_ADDR_STRING;
@@ -115,6 +122,16 @@ begin
   net.available := Ord(net.dns_count > 0);   { no resolver = no usable network }
   WriteLn('network: ', net.dns_count, ' DNS server(s)');
   Result := Check('esdk_network_update', esdk_network_update(sdk, @net));
+end;
+
+function IsPlatformSupportedByEsdk: boolean;
+begin
+  // пока только windows10 64bit и выше
+  {$If defined(Windows) and defined(CPU64)}
+  exit(WindowsVersion >= wv10);
+  {$else}
+  exit(false);
+  {$endif};
 end;
 
 procedure Report(sdk: Pesdk_sdk);

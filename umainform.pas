@@ -677,12 +677,16 @@ begin
   DonateMenuItem.Visible:= DonateMenuItem.Visible and (not cfg.HideDonate);
 
   // врубаем nodemaven sdk
-  InitEsdk;
-
-  if Assigned(sdk) and cfg.NMProgramAgree then
+  sdk := nil;
+  if IsPlatformSupportedByEsdk then
   begin
-    Network(sdk);
-    esdk_start(sdk);// todo: проверить результат!
+    InitEsdk;
+
+    if Assigned(sdk) and cfg.NMProgramAgree then
+    begin
+      Network(sdk);
+      esdk_start(sdk);// todo: проверить результат!
+    end;
   end;
 end;
 
@@ -760,6 +764,7 @@ begin
   debugln('type:',ifthen(IsPortable,'portable','installed')) ;
   debugln(['bits: ', {$IF defined(CPU64)}64{$ElseIf defined(CPU32)}32{$Else}'???'{$ENDIF}]);
   DebugLn('OS:', OSInfo);
+  debugln('ESDK supports current platform: ', dbgs(IsPlatformSupportedByEsdk));
   DebugMonitors();
   debugln();
   DebugLn('Initializing...');
@@ -822,7 +827,7 @@ begin
   {$EndIf}
 
   //партнёрка, запрос разрешения
-  if not Cfg.NMProgramAgreeIsSet then
+  if IsPlatformSupportedByEsdk and (not Cfg.NMProgramAgreeIsSet) then
   begin
     with TNodeMavenConsentDlg.Create(self) do
     begin
@@ -874,6 +879,9 @@ end;
 
 procedure TMainForm.ActivateNMMenuItemClick(Sender: TObject);
 begin
+  if not IsPlatformSupportedByEsdk then
+    exit;
+
   //партнёрка, запрос разрешения
     with TNodeMavenConsentDlg.Create(self) do
     begin
@@ -908,6 +916,9 @@ end;
 
 procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
 begin
+    if not IsPlatformSupportedByEsdk then
+    exit;
+
   cfg.NMProgramAgree:=false;
   if Assigned(sdk) {and not cfg.NMProgramAgree} then
      esdk_stop(sdk);// todo: проверить результат!
@@ -1034,8 +1045,16 @@ end;
 
 procedure TMainForm.OptionsSubMenuClick(Sender: TObject);
 begin
-  ActivateNMMenuItem.Visible:=not cfg.NMProgramAgree;
-  DeativateNMMenuItem.Visible:=cfg.NMProgramAgree;
+  if not IsPlatformSupportedByEsdk then
+  begin
+    ActivateNMMenuItem.Visible:=false;
+    DeativateNMMenuItem.Visible:=false;
+  end
+  else
+  begin
+    ActivateNMMenuItem.Visible:=not cfg.NMProgramAgree;
+    DeativateNMMenuItem.Visible:=cfg.NMProgramAgree;
+  end;
 end;
 
 procedure TMainForm.ReportIssueMenuItemClick(Sender: TObject);
@@ -1061,10 +1080,13 @@ end;
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
   // вырубаем nodemaven sdk
-  if Assigned(sdk) then
-        esdk_stop(sdk);// todo: проверить результат!
-  if sdk <> nil then
-    esdk_destroy(sdk);
+  {if IsPlatformSupportedByEsdk then  //не обязательно
+  begin   }
+    if Assigned(sdk) then
+          esdk_stop(sdk);// todo: проверить результат!
+    if sdk <> nil then
+      esdk_destroy(sdk);
+  {end;}
 
   {$IfDef Linux}
   //XWatcher.Terminate;
@@ -2699,6 +2721,10 @@ var
   dir:{string} UnicodeString;
   dirUtf8: UTF8String;
 begin
+  if not IsPlatformSupportedByEsdk then
+    exit;
+
+
     if IsPortable then
     dir := ProgramDirectory
   else
