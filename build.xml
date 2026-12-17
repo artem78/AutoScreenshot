@@ -177,6 +177,9 @@
 					<equals arg1="${arch}" arg2="x64" />
 					<then>
 						<copy file="${dll_dir}/libwebp64.dll" todir="${build_dir}" preservelastmodified="true"/>
+						
+						<!-- esdk -->
+						<copy file="esdk/libraries/windows/x64/esdk_native.dll" todir="${build_dir}" preservelastmodified="true"/>
 					</then>
 				</if>
 				
