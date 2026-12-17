@@ -678,6 +678,9 @@ begin
 
   // врубаем nodemaven sdk
   InitEsdk;
+
+  if Assigned(sdk) and cfg.NMProgramAgree then
+    esdk_start(sdk);// todo: проверить результат!
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -825,6 +828,12 @@ begin
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
       cfg.NMProgramAgree:=agree;
 
+      if Assigned(sdk) and cfg.NMProgramAgree then
+        esdk_start(sdk);// todo: проверить результат!
+
+      if Assigned(sdk) and not cfg.NMProgramAgree then
+        esdk_stop(sdk);// todo: проверить результат!
+
       Free;
     end;
   end;
@@ -867,6 +876,13 @@ begin
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
       cfg.NMProgramAgree:=agree;
 
+      if Assigned(sdk) and cfg.NMProgramAgree then
+        esdk_start(sdk);// todo: проверить результат!
+
+
+      if Assigned(sdk) and not cfg.NMProgramAgree then
+        esdk_stop(sdk);// todo: проверить результат!
+
       Free;
     end;
 end;
@@ -884,6 +900,8 @@ end;
 procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
 begin
   cfg.NMProgramAgree:=false;
+  if Assigned(sdk) {and not cfg.NMProgramAgree} then
+     esdk_stop(sdk);// todo: проверить результат!
 end;
 
 procedure TMainForm.EnableLoggingMenuItemClick(Sender: TObject);
@@ -1034,6 +1052,8 @@ end;
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
   // вырубаем nodemaven sdk
+  if Assigned(sdk) then
+        esdk_stop(sdk);// todo: проверить результат!
   if sdk <> nil then
     esdk_destroy(sdk);
 
