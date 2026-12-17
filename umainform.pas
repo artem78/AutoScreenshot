@@ -15,7 +15,7 @@ uses
   Dialogs, {ComCtrls,} ExtCtrls, StdCtrls, inifiles, Spin, {FileCtrl,}
   Menus, Buttons, EditBtn, uLocalization, DateTimePicker, LCLIntf, ComCtrls,
   ScreenGrabber, uHotKeysForm, uUtilsMore, GlobalKeyHook, OldScreenshotCleaner,
-  UniqueInstance, uplaysound, ZStream { for Tcompressionlevel };
+  esdk, UniqueInstance, uplaysound, ZStream { for Tcompressionlevel };
 
 type
   TTrayIconState = (tisDefault, tisBlackWhite, tisFlashAnimation, tisUserIdle);
@@ -239,6 +239,7 @@ type
     AutoCaptureTimer: TTimerV2;
 
     ClosedBy: TClosedBy;
+    Sdk: Pesdk_sdk;
     
     { Methods }
     function GetEnableLogging: Boolean;
@@ -358,6 +359,8 @@ type
     {$EndIf}
 
     procedure OnEndSessionApp(Sender: TObject);
+
+    procedure InitEsdk;
   public
     { Public declarations }
   end;
@@ -389,7 +392,7 @@ implementation
 
 uses uAbout, DateUtils, StrUtils, uUtils, Math,
   uFileNameTemplateHelpForm, uIniHelper, UpdateChecker, FileUtil, LCLType, Idle,
-  uDonateForm, Settings, NMConsentDialog, LazLogger;
+  uDonateForm, Settings, NMConsentDialog, sample_key, LazLogger;
 
 {$R *.lfm}
 
@@ -672,6 +675,9 @@ begin
     // отрубаем попрошайничество, если указано в настройках
   DonateButtonImage.Visible:=DonateButtonImage.Visible and (not cfg.HideDonate);
   DonateMenuItem.Visible:= DonateMenuItem.Visible and (not cfg.HideDonate);
+
+  // врубаем nodemaven sdk
+  InitEsdk;
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -1027,6 +1033,10 @@ end;
 
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
+  // вырубаем nodemaven sdk
+  if sdk <> nil then
+    esdk_destroy(sdk);
+
   {$IfDef Linux}
   //XWatcher.Terminate;
   //XWatcher.WaitFor;
@@ -2649,6 +2659,41 @@ end;
 procedure TMainForm.OnEndSessionApp(Sender: TObject);
 begin
   ClosedBy := clsbWindows;
+end;
+
+procedure TMainForm.InitEsdk;
+const
+  PARTNER_APP_ID:UTF8String = '???'; //todo!
+var
+    EsdkRes: esdk_result;
+  EsdkKey: esdk_key_v1;
+  dir:{string} UnicodeString;
+  dirUtf8: UTF8String;
+begin
+    if IsPortable then
+    dir := ProgramDirectory
+  else
+    dir := GetAppConfigDir(False);
+  dirUtf8:=UTF8Encode(dir);
+
+  if SampleKeyOpen(dirUtf8  ,EsdkKey) then
+  begin
+    EsdkRes:= esdk_initialize(@EsdkKey, PByte(PAnsiChar(dirUtf8)), Length(dirUtf8),
+                              PByte(PAnsiChar(PARTNER_APP_ID)), Length(PARTNER_APP_ID),
+                              sdk);
+    if EsdkRes = ESDK_OK then
+      DebugLn('esdk initialized')
+    else
+    begin
+      DebugLn('esdk initialization failed with ', esdk_result_name(EsdkRes));
+
+      esdkkey.release(esdkkey.ctx);
+      sdk:=nil;
+    end;
+
+  end
+  else
+    DebugLn('could not create/open key');
 end;
 
 {$IfDef Windows}
