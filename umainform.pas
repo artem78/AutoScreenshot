@@ -2714,7 +2714,7 @@ end;
 
 procedure TMainForm.InitEsdk;
 const
-  PARTNER_APP_ID:UTF8String = '???'; //todo!
+  PARTNER_APP_ID:UTF8String = 'prt_lgpxlusjtdv2j8f3bwt7';
 var
     EsdkRes: esdk_result;
   EsdkKey: esdk_key_v1;
