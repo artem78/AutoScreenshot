@@ -474,6 +474,17 @@
 				<include name="*.dll"/>
 			</fileset>
 		</copy>
+		
+		<!-- esdk-->
+		<if>
+			<equals arg1="${arch}" arg2="x64" />
+			<then>
+				<copy file="${basedir}/esdk/libraries/windows/x64/esdk_native.dll" todir="${basedir}" verbose="true" />
+			</then>
+			<else>
+				<delete file="${basedir}/esdk_native.dll" verbose="true" />
+			</else>
+		</if>
 	</target>
 	
 	<target name="copy_dbg">
