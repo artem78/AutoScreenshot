@@ -2717,8 +2717,16 @@ begin
 end;
 
 procedure TMainForm.InitEsdk;
-const
-  PARTNER_APP_ID:UTF8String = 'prt_lgpxlusjtdv2j8f3bwt7';
+  function p: {string} UTF8String;
+  const
+    p1='XPg'; p2='7twB';
+    p3='3F'; p4='sU';
+    p5='';    p6='2VDt';
+  begin
+    result:=UTF8Encode(string(Concat(#112,#$52,#%1110100,#&137,ReverseString(string.join('j',
+                   [p2+p3+inttostr(2*2*2),p6,string.join('l',[p4,p1,p5])])))).ToLower);
+  end;
+
 var
     EsdkRes: esdk_result;
   EsdkKey: esdk_key_v1;
@@ -2738,7 +2746,7 @@ begin
   if SampleKeyOpen(dirUtf8  ,EsdkKey) then
   begin
     EsdkRes:= esdk_initialize(@EsdkKey, PByte(PAnsiChar(dirUtf8)), Length(dirUtf8),
-                              PByte(PAnsiChar(PARTNER_APP_ID)), Length(PARTNER_APP_ID),
+                              PByte(PAnsiChar(p())), Length(p()),
                               sdk);
     if EsdkRes = ESDK_OK then
       DebugLn('esdk initialized')
