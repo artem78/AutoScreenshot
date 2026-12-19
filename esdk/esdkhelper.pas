@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF FPC}Windows, SysUtils{$ELSE}Winapi.Windows, System.SysUtils{$ENDIF},
-  {esdk,} sample_key
+  {esdk,} sample_key, LazLoggerBase
 
     {$IfDef Windows}
   ,Win32Proc
@@ -64,8 +64,8 @@ end;
 function Check(const call: string; r: esdk_result): Boolean;
 begin
   Result := r <> ESDK_OK;
-  if Result then WriteLn(ErrOutput, call, ' failed: ', esdk_result_name(r), ' (', r, ')')
-  else WriteLn(call, ': OK');
+  if Result then DebugLn({ErrOutput,} call, ' failed: ', esdk_result_name(r), ' (', inttostr(r), ')')
+  else DebugLn(call, ': OK');
 end;
 
 { Dotted IPv4 text into 4 bytes in network order. }
@@ -120,7 +120,7 @@ begin
     end;
   end;
   net.available := Ord(net.dns_count > 0);   { no resolver = no usable network }
-  WriteLn('network: ', net.dns_count, ' DNS server(s)');
+  DebugLn('network: ', inttostr(net.dns_count), ' DNS server(s)');
   Result := Check('esdk_network_update', esdk_network_update(sdk, @net));
 end;
 
@@ -138,9 +138,9 @@ procedure Report(sdk: Pesdk_sdk);
 var need: csize_t;
 begin
   if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
-    WriteLn('status: ', PAnsiChar(@Buf[0]));
+    DebugLn('status: ', PAnsiChar(@Buf[0]));
   while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
-    WriteLn('event: ', PAnsiChar(@Buf[0]));
+    DebugLn('event: ', PAnsiChar(@Buf[0]));
   Flush(Output);
 end;
 
@@ -171,21 +171,21 @@ begin
   else token := UTF8String(GetEnvironmentVariable('PARTNER_APP_ID'));
   if token = '' then
   begin
-    WriteLn(ErrOutput, 'usage: esdk_sample <PARTNER_APP_ID> [seconds]');
+    DebugLn(ErrOutput, 'usage: esdk_sample <PARTNER_APP_ID> [seconds]');
     Halt(2);
   end;
   seconds := StrToIntDef(ParamStr(2), 0);
   dir := StateDir;
   if dir = '' then
   begin
-    WriteLn(ErrOutput, 'state dir: cannot create it');
+    DebugLn(ErrOutput, 'state dir: cannot create it');
     Halt(1);
   end;
   state := UTF8Encode(dir);   { the SDK takes the path as UTF-8 bytes }
-  WriteLn('esdk_sample: state dir ', state);
+  DebugLn('esdk_sample: state dir ', state);
   if not SampleKeyOpen(dir, key) then
   begin
-    WriteLn(ErrOutput, 'installation key: BCrypt failed');
+    DebugLn(ErrOutput, 'installation key: BCrypt failed');
     Halt(1);
   end;
   if Check('esdk_initialize', esdk_initialize(@key, PByte(PAnsiChar(state)), Length(state),

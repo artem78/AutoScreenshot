@@ -896,6 +896,10 @@ object MainForm: TMainForm
         Caption = 'raise exception'
         OnClick = __DbgRaiseExceptionMenuItemClick
       end
+      object __DbgShowEsdkStatusMenuItem: TMenuItem
+        Caption = 'show esdk status'
+        OnClick = __DbgShowEsdkStatusMenuItemClick
+      end
     end
     object HelpSubMenu: TMenuItem
       Caption = 'Help'

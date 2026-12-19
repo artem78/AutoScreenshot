@@ -50,6 +50,7 @@ type
     GithubMenuItem: TMenuItem;
     ActivateNMMenuItem: TMenuItem;
     DeativateNMMenuItem: TMenuItem;
+    __DbgShowEsdkStatusMenuItem: TMenuItem;
     Separator2: TMenuItem;
     __DbgRaiseExceptionMenuItem: TMenuItem;
     OpenCfgFileMenuItem: TMenuItem;
@@ -204,6 +205,7 @@ type
       ParamCount: Integer; const Parameters: array of String);
     procedure UpdateCheckOnStartupTimerTimer(Sender: TObject);
     procedure __DbgRaiseExceptionMenuItemClick(Sender: TObject);
+    procedure __DbgShowEsdkStatusMenuItemClick(Sender: TObject);
   private
     { Private declarations }
 
@@ -501,9 +503,11 @@ begin
   {$IFDEF DEBUG}
    __Separator2.Visible:=True;
   __DbgRaiseExceptionMenuItem.Visible:=true;
+  __DbgShowEsdkStatusMenuItem.Visible:=true;
   {$else}
   __Separator2.Visible:=false;
  __DbgRaiseExceptionMenuItem.Visible:=false;
+ __DbgShowEsdkStatusMenuItem.Visible:=false;
   {$ENDIF}
 end;
 
@@ -2791,6 +2795,33 @@ end;
 procedure TMainForm.__DbgRaiseExceptionMenuItemClick(Sender: TObject);
 begin
   raise Exception.Create('my exception');
+end;
+
+procedure TMainForm.__DbgShowEsdkStatusMenuItemClick(Sender: TObject);
+var msgs:TStringList;
+  need: csize_t;
+  Buf: array[0..ESDK_JSON_MAX - 1] of Byte;
+begin
+  msgs:=TStringList.Create;
+  try
+
+    if assigned(sdk) and cfg.NMProgramAgree then
+    begin
+
+    if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+      msgs.append('status: ' + PAnsiChar(@Buf[0]));
+    while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
+      msgs.Append('event: ' + PAnsiChar(@Buf[0]));
+    end
+    else
+    msgs.append('-----');
+
+    ShowMessage(msgs.Text);
+    DebugLn(msgs.text);
+
+  finally
+    msgs.free;
+  end;
 end;
 
 function TMainForm.GetEnableLogging: Boolean;
