@@ -428,6 +428,7 @@ end;"/>
       </Item2>
       <Item3>
         <PackageName Value="playwavepackage"/>
+        <MinVersion Major="1" Minor="3" Release="22" Valid="True"/>
       </Item3>
       <Item4>
         <PackageName Value="BGRABitmapPack"/>
