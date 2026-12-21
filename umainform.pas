@@ -535,6 +535,7 @@ var
   Seconds: Integer;
   CleanerActive: Boolean;
   DT: TDate;
+  EsdkRes:esdk_result;
 begin
   // Логи
   EnableLogging:=ini.ReadBool(DefaultConfigIniSection,'Logging', false);
@@ -689,7 +690,9 @@ begin
     if Assigned(sdk) and cfg.NMProgramAgree then
     begin
       Network(sdk);
-      esdk_start(sdk);// todo: проверить результат!
+      DebugLn('esdk_start');
+      EsdkRes := esdk_start(sdk);// todo: проверить результат!
+      DebugLn('result = ', esdk_result_name(EsdkRes));
     end;
   end;
 end;
@@ -727,6 +730,7 @@ var
   LastUpdateCheck: TDateTime;
   HotKey: THotKey;
   IniFileName: String;
+  EsdkRes:esdk_result;
 begin
   ClosedBy := clsbUnknown;
   Application.OnEndSession:=@OnEndSessionApp;
@@ -843,11 +847,17 @@ begin
       if Assigned(sdk) and cfg.NMProgramAgree then
       begin
         Network(sdk);
-        esdk_start(sdk);// todo: проверить результат!
+        DebugLn('esdk_start');
+        EsdkRes := esdk_start(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
 
       if Assigned(sdk) and not cfg.NMProgramAgree then
-        esdk_stop(sdk);// todo: проверить результат!
+      begin
+        DebugLn('esdk_stop');
+        EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
 
       Free;
     end;
@@ -882,6 +892,8 @@ begin
 end;
 
 procedure TMainForm.ActivateNMMenuItemClick(Sender: TObject);
+var
+    EsdkRes:esdk_result;
 begin
   if not IsPlatformSupportedByEsdk then
     exit;
@@ -897,12 +909,18 @@ begin
       if Assigned(sdk) and cfg.NMProgramAgree then
       begin
         Network(sdk);
-        esdk_start(sdk);// todo: проверить результат!
+        DebugLn('esdk_start');
+        EsdkRes := esdk_start(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
 
 
       if Assigned(sdk) and not cfg.NMProgramAgree then
-        esdk_stop(sdk);// todo: проверить результат!
+      begin
+        DebugLn('esdk_stop');
+        EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+        DebugLn('result = ', esdk_result_name(EsdkRes));
+      end;
 
       Free;
     end;
@@ -919,13 +937,18 @@ begin
 end;
 
 procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
+var EsdkRes:esdk_result;
 begin
     if not IsPlatformSupportedByEsdk then
     exit;
 
   cfg.NMProgramAgree:=false;
   if Assigned(sdk) {and not cfg.NMProgramAgree} then
-     esdk_stop(sdk);// todo: проверить результат!
+  begin
+     DebugLn('esdk_stop');
+     EsdkRes := esdk_stop(sdk);// todo: проверить результат!
+     DebugLn('result = ', esdk_result_name(EsdkRes));
+  end;
 end;
 
 procedure TMainForm.EnableLoggingMenuItemClick(Sender: TObject);
@@ -1082,14 +1105,23 @@ begin
 end;
 
 procedure TMainForm.FormDestroy(Sender: TObject);
+var EsdkRes:esdk_result;
 begin
   // вырубаем nodemaven sdk
   {if IsPlatformSupportedByEsdk then  //не обязательно
   begin   }
     if Assigned(sdk) then
-          esdk_stop(sdk);// todo: проверить результат!
+    begin
+      DebugLn('esdk_stop');
+      EsdkRes :=  esdk_stop(sdk);// todo: проверить результат!
+      DebugLn('result = ', esdk_result_name(EsdkRes));
+    end;
     if sdk <> nil then
-      esdk_destroy(sdk);
+    begin
+      DebugLn('esdk_destroy');
+      EsdkRes := esdk_destroy(sdk);
+      DebugLn('result = ', esdk_result_name(EsdkRes));
+    end;
   {end;}
 
   {$IfDef Linux}
@@ -2745,6 +2777,7 @@ begin
 
   if SampleKeyOpen(dirUtf8  ,EsdkKey) then
   begin
+    debugln('esdk_initialize(' + string.join(', ', [{EsdkKey,}dirUtf8,p(),dbgs(sdk)]) + ')');
     EsdkRes:= esdk_initialize(@EsdkKey, PByte(PAnsiChar(dirUtf8)), Length(dirUtf8),
                               PByte(PAnsiChar(p())), Length(p()),
                               sdk);
@@ -2817,9 +2850,9 @@ begin
     begin
 
     if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
-      msgs.append('status: ' + PAnsiChar(@Buf[0]));
+      msgs.append('esdk_status_json: ' + PAnsiChar(@Buf[0]));
     while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
-      msgs.Append('event: ' + PAnsiChar(@Buf[0]));
+      msgs.Append('esdk_events_next: ' + PAnsiChar(@Buf[0]));
     end
     else
     msgs.append('-----');
