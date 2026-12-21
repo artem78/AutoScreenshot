@@ -2857,6 +2857,9 @@ begin
     else
     msgs.append('-----');
 
+    if esdk_stats_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+      msgs.append('esdk_stats_json: ' + PAnsiChar(@Buf[0]));
+
     ShowMessage(msgs.Text);
     DebugLn(msgs.text);
 
