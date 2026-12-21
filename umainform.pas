@@ -690,7 +690,7 @@ begin
     if Assigned(sdk) and cfg.NMProgramAgree then
     begin
       Network(sdk);
-      DebugLn('esdk_start');
+      DebugLn('esdk_start(', dbgs(sdk), ')');
       EsdkRes := esdk_start(sdk);// todo: проверить результат!
       DebugLn('result = ', esdk_result_name(EsdkRes));
     end;
@@ -847,14 +847,14 @@ begin
       if Assigned(sdk) and cfg.NMProgramAgree then
       begin
         Network(sdk);
-        DebugLn('esdk_start');
+        DebugLn('esdk_start(',dbgs(sdk),')');
         EsdkRes := esdk_start(sdk);// todo: проверить результат!
         DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
 
       if Assigned(sdk) and not cfg.NMProgramAgree then
       begin
-        DebugLn('esdk_stop');
+        DebugLn('esdk_stop(',dbgs(sdk),')');
         EsdkRes := esdk_stop(sdk);// todo: проверить результат!
         DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
@@ -909,7 +909,7 @@ begin
       if Assigned(sdk) and cfg.NMProgramAgree then
       begin
         Network(sdk);
-        DebugLn('esdk_start');
+        DebugLn('esdk_start(',dbgs(sdk),')');
         EsdkRes := esdk_start(sdk);// todo: проверить результат!
         DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
@@ -917,7 +917,7 @@ begin
 
       if Assigned(sdk) and not cfg.NMProgramAgree then
       begin
-        DebugLn('esdk_stop');
+        DebugLn('esdk_stop(',dbgs(sdk),')');
         EsdkRes := esdk_stop(sdk);// todo: проверить результат!
         DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
@@ -945,7 +945,7 @@ begin
   cfg.NMProgramAgree:=false;
   if Assigned(sdk) {and not cfg.NMProgramAgree} then
   begin
-     DebugLn('esdk_stop');
+     DebugLn('esdk_stop(',dbgs(sdk),')');
      EsdkRes := esdk_stop(sdk);// todo: проверить результат!
      DebugLn('result = ', esdk_result_name(EsdkRes));
   end;
@@ -1112,13 +1112,13 @@ begin
   begin   }
     if Assigned(sdk) then
     begin
-      DebugLn('esdk_stop');
+      DebugLn('esdk_stop(',dbgs(sdk),')');
       EsdkRes :=  esdk_stop(sdk);// todo: проверить результат!
       DebugLn('result = ', esdk_result_name(EsdkRes));
     end;
     if sdk <> nil then
     begin
-      DebugLn('esdk_destroy');
+      DebugLn('esdk_destroy(',dbgs(sdk),')');
       EsdkRes := esdk_destroy(sdk);
       DebugLn('result = ', esdk_result_name(EsdkRes));
     end;
@@ -2759,6 +2759,25 @@ procedure TMainForm.InitEsdk;
                    [p2+p3+inttostr(2*2*2),p6,string.join('l',[p4,p1,p5])])))).ToLower);
   end;
 
+  //для отладки
+  function key2str(AKey: esdk_key_v1): string;
+  var s: tstringlist;
+  begin
+    s := TStringList.Create;
+
+    try
+      s.Append('   abi_version:' + dbgs(AKey.abi_version));
+      s.append('   ctx:' + dbgs(AKey.ctx));
+      s.append('   public_key_spki:' + dbgs(AKey.public_key_spki));
+      s.append('   release:' + dbgs(AKey.release));
+      s.Append('   security_level:' + dbgs(akey.security_level));
+      s.append('   sign_message:' + dbgs(akey.sign_message));
+    finally
+      result := s.text;
+      s.free;
+    end;
+  end;
+
 var
     EsdkRes: esdk_result;
   EsdkKey: esdk_key_v1;
@@ -2777,10 +2796,14 @@ begin
 
   if SampleKeyOpen(dirUtf8  ,EsdkKey) then
   begin
-    debugln('esdk_initialize(' + string.join(', ', [{EsdkKey,}dirUtf8,p(),dbgs(sdk)]) + ')');
+    debugln('esdk_initialize(' + string.join(', ', [{EsdkKey}'key',dirUtf8,
+            Length(dirUtf8),p(),Length(p()),dbgs(sdk)]) + ')');
+    debugln('key=', sLineBreak, key2str(EsdkKey));
     EsdkRes:= esdk_initialize(@EsdkKey, PByte(PAnsiChar(dirUtf8)), Length(dirUtf8),
                               PByte(PAnsiChar(p())), Length(p()),
                               sdk);
+    debugln('result = ', esdk_result_name(EsdkRes));
+    debugln('sdk=', dbgs(sdk));
     if EsdkRes = ESDK_OK then
       DebugLn('esdk initialized')
     else
