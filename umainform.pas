@@ -839,6 +839,7 @@ begin
   begin
     with TNodeMavenConsentDlg.Create(self) do
     begin
+      AdditionalText:=format('If you agreed for disable this go to menu: "%s"', [DeativateNMMenuItem.GetPath()]);
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
@@ -901,6 +902,7 @@ begin
   //партнёрка, запрос разрешения
     with TNodeMavenConsentDlg.Create(self) do
     begin
+      AdditionalText:=format('If you agreed for disable this go to menu: "%s"', [DeativateNMMenuItem.GetPath()]);
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));

@@ -19,6 +19,7 @@ type
   private
     FAgree: boolean;
   public
+    AdditionalText: string;
     property Agree: boolean read FAgree;
   end;
 
@@ -36,6 +37,9 @@ begin
   FAgree:=false;
 
   ButtonPanel1.CancelButton.SetFocus;
+
+  if not AdditionalText.IsEmpty then
+    Label1.Caption:=Label1.Caption+sLineBreak+sLineBreak+AdditionalText;
 end;
 
 procedure TNodeMavenConsentDlg.OKButtonClick(Sender: TObject);
