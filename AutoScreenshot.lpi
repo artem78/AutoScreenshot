@@ -62,6 +62,7 @@
       <MajorVersionNr Value="1"/>
       <MinorVersionNr Value="23"/>
       <RevisionNr Value="4"/>
+      <BuildNr Value="100"/>
       <StringTable FileDescription="Automatic screenshot maker" ProductName="Auto Screenshot" ProductVersion="1.23.4"/>
     </VersionInfo>
     <CustomData Count="13">
