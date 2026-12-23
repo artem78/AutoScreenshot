@@ -21,8 +21,8 @@ type
     procedure SetIncludeCursor(AVal: boolean);
     function GetIncludeCursor: boolean;
     function GetHideDonate: boolean;
-    function GetNMProgramAgree: boolean;
-    procedure SetNMProgramAgree(AVal: boolean);
+    function GetNMEnabled: boolean;
+    procedure SetNMEnabled(AVal: boolean);
 
 
   public
@@ -36,8 +36,8 @@ type
 
     property IncludeCursor: boolean read GetIncludeCursor write SetIncludeCursor;
     property HideDonate: Boolean read GetHideDonate;
-    property NMProgramAgree: boolean read GetNMProgramAgree write SetNMProgramAgree;
-    function NMProgramAgreeIsSet: boolean;
+    property NMEnabled: boolean read GetNMEnabled write SetNMEnabled;
+    function NMEnabledIsSet: boolean;
 
     // debug, только чтение
     function Debug_ProgramVersion: string;
@@ -84,14 +84,14 @@ begin
   Result := ini.ReadBool(DEFAULT_INI_SECTION, 'HideDonate', False);
 end;
 
-function TSettings.GetNMProgramAgree: boolean;
+function TSettings.GetNMEnabled: boolean;
 begin
-  result := ini.ReadBool(DEFAULT_INI_SECTION, 'NMProgramAgree', false);
+  result := ini.ReadBool(DEFAULT_INI_SECTION, 'NMEnabled', false);
 end;
 
-procedure TSettings.SetNMProgramAgree(AVal: boolean);
+procedure TSettings.SetNMEnabled(AVal: boolean);
 begin
-  ini.WriteBool(DEFAULT_INI_SECTION, 'NMProgramAgree', aval);
+  ini.WriteBool(DEFAULT_INI_SECTION, 'NMEnabled', aval);
 end;
 
 constructor TSettings.Create;
@@ -115,9 +115,9 @@ begin
   inherited Destroy;
 end;
 
-function TSettings.NMProgramAgreeIsSet: boolean;
+function TSettings.NMEnabledIsSet: boolean;
 begin
- result:=ini.ValueExists(DEFAULT_INI_SECTION, 'NMProgramAgree');
+ result:=ini.ValueExists(DEFAULT_INI_SECTION, 'NMEnabled');
 end;
 
 function TSettings.Debug_ProgramVersion: string;

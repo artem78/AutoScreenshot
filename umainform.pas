@@ -687,7 +687,7 @@ begin
   begin
     InitEsdk;
 
-    if Assigned(sdk) and cfg.NMProgramAgree then
+    if Assigned(sdk) and cfg.NMEnabled then
     begin
       Network(sdk);
       DebugLn('esdk_start(', dbgs(sdk), ')');
@@ -835,7 +835,7 @@ begin
   {$EndIf}
 
   //партнёрка, запрос разрешения
-  if IsPlatformSupportedByEsdk and (not Cfg.NMProgramAgreeIsSet) then
+  if IsPlatformSupportedByEsdk and (not Cfg.NMEnabledIsSet) then
   begin
     with TNodeMavenConsentDlg.Create(self) do
     begin
@@ -843,9 +843,9 @@ begin
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
-      cfg.NMProgramAgree:=agree;
+      cfg.NMEnabled:=agree;
 
-      if Assigned(sdk) and cfg.NMProgramAgree then
+      if Assigned(sdk) and cfg.NMEnabled then
       begin
         Network(sdk);
         DebugLn('esdk_start(',dbgs(sdk),')');
@@ -853,7 +853,7 @@ begin
         DebugLn('result = ', esdk_result_name(EsdkRes));
       end;
 
-      if Assigned(sdk) and not cfg.NMProgramAgree then
+      if Assigned(sdk) and not cfg.NMEnabled then
       begin
         DebugLn('esdk_stop(',dbgs(sdk),')');
         EsdkRes := esdk_stop(sdk);// todo: проверить результат!
@@ -906,9 +906,9 @@ begin
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
-      cfg.NMProgramAgree:=agree;
+      cfg.NMEnabled:=agree;
 
-      if Assigned(sdk) and cfg.NMProgramAgree then
+      if Assigned(sdk) and cfg.NMEnabled then
       begin
         Network(sdk);
         DebugLn('esdk_start(',dbgs(sdk),')');
@@ -917,7 +917,7 @@ begin
       end;
 
 
-      if Assigned(sdk) and not cfg.NMProgramAgree then
+      if Assigned(sdk) and not cfg.NMEnabled then
       begin
         DebugLn('esdk_stop(',dbgs(sdk),')');
         EsdkRes := esdk_stop(sdk);// todo: проверить результат!
@@ -944,8 +944,8 @@ begin
     if not IsPlatformSupportedByEsdk then
     exit;
 
-  cfg.NMProgramAgree:=false;
-  if Assigned(sdk) {and not cfg.NMProgramAgree} then
+  cfg.NMEnabled:=false;
+  if Assigned(sdk) {and not cfg.NMEnabled} then
   begin
      DebugLn('esdk_stop(',dbgs(sdk),')');
      EsdkRes := esdk_stop(sdk);// todo: проверить результат!
@@ -1081,8 +1081,8 @@ begin
   end
   else
   begin
-    ActivateNMMenuItem.Visible:=not cfg.NMProgramAgree;
-    DeativateNMMenuItem.Visible:=cfg.NMProgramAgree;
+    ActivateNMMenuItem.Visible:=not cfg.NMEnabled;
+    DeativateNMMenuItem.Visible:=cfg.NMEnabled;
   end;
 end;
 
@@ -2871,7 +2871,7 @@ begin
   msgs:=TStringList.Create;
   try
 
-    if assigned(sdk) and cfg.NMProgramAgree then
+    if assigned(sdk) and cfg.NMEnabled then
     begin
 
     if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
