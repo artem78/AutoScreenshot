@@ -58,7 +58,7 @@ type
     LocateLogFileMenuItem: TMenuItem;
     ReportIssueMenuItem: TMenuItem;
     Separator1: TMenuItem;
-    __Separator2: TMenuItem;
+    __DbgSeparator2: TMenuItem;
     SkipSimilarPanel: TPanel;
     SkipSimilarCheckBox: TCheckBox;
     FileMenuItem: TMenuItem;
@@ -499,16 +499,12 @@ begin
     https://github.com/artem78/AutoScreenshot/issues/67 }
   ActiveControl:=AutoCaptureControlGroup;
 
-  // чисто для теста...
-  {$IFDEF DEBUG}
-   __Separator2.Visible:=True;
-  __DbgRaiseExceptionMenuItem.Visible:=true;
-  __DbgShowEsdkStatusMenuItem.Visible:=true;
-  {$else}
-  __Separator2.Visible:=false;
- __DbgRaiseExceptionMenuItem.Visible:=false;
- __DbgShowEsdkStatusMenuItem.Visible:=false;
-  {$ENDIF}
+  // Скрываем/показываем пункты меню для теста/отладки
+  for i := 0 to DebugMenuItem.Count - 1 do
+  begin
+    if DebugMenuItem.Items[i].Name.StartsWith('__dbg', true) then
+      DebugMenuItem.Items[i].Visible:={$IFDEF DEBUG}true{$else}false{$endif};
+  end;
 end;
 
 procedure TMainForm.ReadSettings;

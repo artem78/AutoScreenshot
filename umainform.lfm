@@ -889,7 +889,7 @@ object MainForm: TMainForm
         Caption = 'Select config file in file manager'
         OnClick = LocateCfgFileMenuItemClick
       end
-      object __Separator2: TMenuItem
+      object __DbgSeparator2: TMenuItem
         Caption = '-'
       end
       object __DbgRaiseExceptionMenuItem: TMenuItem
