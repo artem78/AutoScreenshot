@@ -90,7 +90,7 @@ implementation
 
 uses
   RegExpr, StrUtils, DateUtils, LCLProc, LCLType, Graphics, LCLIntf,
-  Win32WSMenus, Math, BGRABitmap, BGRABitmapTypes;
+  Math, BGRABitmap, BGRABitmapTypes;
 
 type
   { TJoinInteger }
