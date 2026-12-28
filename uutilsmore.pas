@@ -157,6 +157,7 @@ function TMenuItemHelper.GetPath(const ADelimiter: string): string;
 var
   item: TMenuItem;
   s: TStringList;
+  r: TStrings;
 begin
   s:=TStringList.Create;
   try
@@ -168,8 +169,19 @@ begin
 
     if s.Strings[s.Count-1].IsEmpty then s.Delete(s.Count-1); //удаляем пустую строчку в конце
 
-    result:=string.Join(ADelimiter, s.Reverse.ToStringArray);
-
+    r := s.Reverse;
+    try
+      {arr := r.ToStringArray;
+      try
+        result:=string.Join(ADelimiter, arr);
+      finally
+        //FreeAndNil(arr);
+        //SetLength(arr, 0);
+      end;   }
+       result:=string.Join(ADelimiter, r.ToStringArray);
+    finally
+      FreeAndNil(r);
+    end;
   finally
     s.free;
   end;
