@@ -13,6 +13,7 @@ object NodeMavenConsentDlg: TNodeMavenConsentDlg
   ClientWidth = 355
   Constraints.MaxWidth = 400
   Constraints.MinWidth = 400
+  OnCreate = FormCreate
   OnShow = FormShow
   Position = poMainFormCenter
   LCLVersion = '2.2.4.0'

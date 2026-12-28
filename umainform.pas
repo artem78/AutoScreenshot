@@ -835,7 +835,7 @@ begin
   begin
     with TNodeMavenConsentDlg.Create(self) do
     begin
-      AdditionalText:=format('If you agreed later you can disable this in menu: "%s"', [DeativateNMMenuItem.GetPath()]);
+      AdditionalText:=format(Localizer.I18N('NMConsentAdditional'), [DeativateNMMenuItem.GetPath()]);
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
@@ -898,7 +898,7 @@ begin
   //партнёрка, запрос разрешения
     with TNodeMavenConsentDlg.Create(self) do
     begin
-      AdditionalText:=format('If you agreed later you can disable this in menu: "%s"', [DeativateNMMenuItem.GetPath()]);
+      AdditionalText:=format(Localizer.I18N('NMConsentAdditional'), [DeativateNMMenuItem.GetPath()]);
       ShowModal;
 
       //ShowMessage(BoolToStr(Agree, 'ага!', 'не-а!'));
@@ -1660,6 +1660,8 @@ begin
     LocateLogFileMenuItem.Caption := Localizer.I18N('SelectLogInFM');
     OpenCfgFileMenuItem.Caption   := Localizer.I18N('OpenConfig');
     LocateCfgFileMenuItem.Caption := Localizer.I18N('SelectConfigInFM');
+    ActivateNMMenuItem.Caption  := Localizer.I18N('EnableNM');
+    DeativateNMMenuItem.Caption := Localizer.I18N('DisableNM');
 
     // Main form components
     OutputDirLabel.Caption := Localizer.I18N('OutputDirectory') + ':';

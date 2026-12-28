@@ -14,6 +14,7 @@ type
   TNodeMavenConsentDlg = class(TForm)
     ButtonPanel1: TButtonPanel;
     Label1: TLabel;
+    procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure OKButtonClick(Sender: TObject);
   private
@@ -28,6 +29,8 @@ var
 
 implementation
 
+uses uLocalization;
+
 {$R *.lfm}
 
 { TNodeMavenConsentDlg }
@@ -40,6 +43,12 @@ begin
 
   if not AdditionalText.IsEmpty then
     Label1.Caption:=Label1.Caption+sLineBreak+sLineBreak+AdditionalText;
+end;
+
+procedure TNodeMavenConsentDlg.FormCreate(Sender: TObject);
+begin
+  ButtonPanel1.OKButton.Caption := Localizer.I18N('IAgree');
+  ButtonPanel1.CancelButton.Caption := Localizer.I18N('IDisagree');
 end;
 
 procedure TNodeMavenConsentDlg.OKButtonClick(Sender: TObject);
