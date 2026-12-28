@@ -171,13 +171,6 @@ begin
 
     r := s.Reverse;
     try
-      {arr := r.ToStringArray;
-      try
-        result:=string.Join(ADelimiter, arr);
-      finally
-        //FreeAndNil(arr);
-        //SetLength(arr, 0);
-      end;   }
        result:=string.Join(ADelimiter, r.ToStringArray);
     finally
       FreeAndNil(r);
