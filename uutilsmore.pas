@@ -165,9 +165,7 @@ begin
     repeat
       s.Append(item.Caption);
       item := item.parent
-    until not Assigned(item);
-
-    if s.Strings[s.Count-1].IsEmpty then s.Delete(s.Count-1); //удаляем пустую строчку в конце
+    until not item.HasParent;
 
     r := s.Reverse;
     try
