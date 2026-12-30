@@ -83,22 +83,22 @@ type
   end;
   Pesdk_host_v1 = ^esdk_host_v1;
 
-function esdk_initialize(key: Pesdk_key_v1; state_dir: PByte; state_dir_len: csize_t;
+TFuncEsdkInitialize = function {esdk_initialize}(key: Pesdk_key_v1; state_dir: PByte; state_dir_len: csize_t;
   partner_token: PByte; partner_token_len: csize_t; out sdk: Pesdk_sdk): esdk_result;
-  cdecl; external ESDK_LIB;
-function esdk_start(sdk: Pesdk_sdk): esdk_result; cdecl; external ESDK_LIB;
-function esdk_stop(sdk: Pesdk_sdk): esdk_result; cdecl; external ESDK_LIB;
-function esdk_host_update(sdk: Pesdk_sdk; host: Pesdk_host_v1): esdk_result;
-  cdecl; external ESDK_LIB;
-function esdk_network_update(sdk: Pesdk_sdk; network: Pesdk_network_v1): esdk_result;
-  cdecl; external ESDK_LIB;
-function esdk_status_json(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
-  required: Pcsize_t): esdk_result; cdecl; external ESDK_LIB;
-function esdk_stats_json(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
-  required: Pcsize_t): esdk_result; cdecl; external ESDK_LIB;
-function esdk_events_next(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
-  required: Pcsize_t): esdk_result; cdecl; external ESDK_LIB;
-function esdk_destroy(sdk: Pesdk_sdk): esdk_result; cdecl; external ESDK_LIB;
+  cdecl; {external ESDK_LIB;}
+TFuncEsdkStart = function {esdk_start}(sdk: Pesdk_sdk): esdk_result; cdecl; {external ESDK_LIB;}
+TFuncEsdkStop = function {esdk_stop}(sdk: Pesdk_sdk): esdk_result; cdecl; {external ESDK_LIB;}
+TFuncEsdkHostUpdate = function {esdk_host_update}(sdk: Pesdk_sdk; host: Pesdk_host_v1): esdk_result;
+  cdecl; {external ESDK_LIB;}
+TFuncEsdkNetworkUpdate = function {esdk_network_update}(sdk: Pesdk_sdk; network: Pesdk_network_v1): esdk_result;
+  cdecl; {external ESDK_LIB;}
+TFuncEsdkStatusJson = function {esdk_status_json}(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
+  required: Pcsize_t): esdk_result; cdecl; {external ESDK_LIB;}
+TFuncEsdkStatsJson = function {esdk_stats_json}(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
+  required: Pcsize_t): esdk_result; cdecl; {external ESDK_LIB;}
+TFuncEsdkEventsNext = function {esdk_events_next}(sdk: Pesdk_sdk; output: PByte; capacity: csize_t;
+  required: Pcsize_t): esdk_result; cdecl; {external ESDK_LIB;}
+TFuncEsdkDestroy = function {esdk_destroy}(sdk: Pesdk_sdk): esdk_result; cdecl; {external ESDK_LIB;}
 
 { Name of a result code, e.g. 'ESDK_INVALID_INPUT'. }
 function esdk_result_name(r: esdk_result): string;

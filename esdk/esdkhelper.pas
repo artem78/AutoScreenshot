@@ -17,6 +17,20 @@ uses esdk;
 
 function Network(sdk: Pesdk_sdk): Boolean;
 function IsPlatformSupportedByEsdk: boolean;
+function IsEsdkDllLoaded: boolean;
+
+// functions from esdk
+var
+  esdk_initialize:  TFuncEsdkInitialize = nil;
+  esdk_start:       TFuncEsdkStart      = nil;
+  esdk_stop:        TFuncEsdkStop       = nil;
+  esdk_host_update: TFuncEsdkHostUpdate = nil;
+  esdk_network_update: TFuncEsdkNetworkUpdate = nil;
+  esdk_status_json: TFuncEsdkStatusJson = nil;
+  esdk_stats_json:  TFuncEsdkStatsJson  = nil;
+  esdk_events_next: TFuncEsdkEventsNext = nil;
+  esdk_destroy:     TFuncEsdkDestroy    = nil;
+
 
 implementation
 
@@ -27,8 +41,11 @@ uses
     {$IfDef Windows}
   ,Win32Proc
   {$endif}
-
+  ,dynlibs
   ;
+
+var
+  EsdkLibHandle: TLibHandle = dynlibs.NilHandle;
 
 type
   PIP_ADDR_STRING = ^IP_ADDR_STRING;
@@ -134,6 +151,11 @@ begin
   {$endif};
 end;
 
+function IsEsdkDllLoaded: boolean;
+begin
+  result := EsdkLibHandle <> dynlibs.NilHandle;
+end;
+
 procedure Report(sdk: Pesdk_sdk);
 var need: csize_t;
 begin
@@ -207,5 +229,72 @@ begin
   Report(sdk);
   if Check('esdk_destroy', esdk_destroy(sdk)) or failed then ExitCode := 1;   { releases the key }
   *)
+
+initialization
+  if not IsPlatformSupportedByEsdk then
+  begin
+    DebugLn('WARN: This platform not supported by ESDK!');
+    exit;
+  end;
+
+  // Получаем дескриптор библиотеки, которая будет использоваться
+  EsdkLibHandle := LoadLibrary({PChar(}ESDK_LIB{)});
+
+  // Проверяем успешность загрузки DLL
+  if EsdkLibHandle <> dynlibs.NilHandle then
+    begin
+      // Назначаем адрес вызова подпрограммы переменной funStringBack
+      // 'funStringBack' из DLL DLLTest.dll
+  //      Pointer(funStringBack) := GetProcAddress(LibHandle, 'funStringBack');
+      {Pointer(}esdk_initialize{)}  := GetProcAddress(EsdkLibHandle, 'esdk_initialize');
+      {Pointer(}esdk_start{)}       := GetProcAddress(EsdkLibHandle, 'esdk_start');
+      {Pointer(}esdk_stop{)}        := GetProcAddress(EsdkLibHandle, 'esdk_stop');
+      {Pointer(}esdk_host_update{)} := GetProcAddress(EsdkLibHandle, 'esdk_host_update');
+      {Pointer(}esdk_network_update{)} := GetProcAddress(EsdkLibHandle, 'esdk_network_update');
+      {Pointer(}esdk_status_json{)} := GetProcAddress(EsdkLibHandle, 'esdk_status_json');
+      {Pointer(}esdk_stats_json{)}  := GetProcAddress(EsdkLibHandle, 'esdk_stats_json');
+      {Pointer(}esdk_events_next{)} := GetProcAddress(EsdkLibHandle, 'esdk_events_next');
+      {Pointer(}esdk_destroy{)}     := GetProcAddress(EsdkLibHandle, 'esdk_destroy');
+
+
+      // Проверяет, был ли возвращен действительный адрес
+  {       if @funStringBack <> nil then
+        Result := funStringBack('hello world');}
+      if (@esdk_initialize = nil) or (@esdk_start = nil) or (@esdk_stop = nil)
+          or (@esdk_host_update = nil) or (@esdk_network_update = nil)
+          or (@esdk_status_json = nil) or (@esdk_stats_json = nil)
+          or (@esdk_events_next = nil) or (@esdk_destroy = nil) then
+      begin // что-то пошло не так...
+        esdk_initialize := nil;
+        esdk_start      := nil;
+        esdk_stop       := nil;
+        esdk_host_update:= nil;
+        esdk_network_update := nil;
+        esdk_status_json:= nil;
+        esdk_stats_json := nil;
+        esdk_events_next:= nil;
+        esdk_destroy    := nil;
+        FreeLibrary(EsdkLibHandle);
+        EsdkLibHandle:=dynlibs.NilHandle;
+      end;
+    end;
+
+  DebugLn('EsdkLibHandle = ', dbgs(EsdkLibHandle));
+
+finalization;
+  if EsdkLibHandle <> dynlibs.NilHandle then
+  begin
+    esdk_initialize := nil;
+    esdk_start      := nil;
+    esdk_stop       := nil;
+    esdk_host_update:= nil;
+    esdk_network_update := nil;
+    esdk_status_json:= nil;
+    esdk_stats_json := nil;
+    esdk_events_next:= nil;
+    esdk_destroy    := nil;
+    FreeLibrary(EsdkLibHandle);
+    EsdkLibHandle:=dynlibs.NilHandle;
+  end;
 end.
 
