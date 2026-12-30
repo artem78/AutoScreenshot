@@ -679,7 +679,7 @@ begin
 
   // врубаем nodemaven sdk
   sdk := nil;
-  if IsPlatformSupportedByEsdk then
+  if IsEsdkDllLoaded then
   begin
     InitEsdk;
 
@@ -832,7 +832,7 @@ begin
   {$EndIf}
 
   //партнёрка, запрос разрешения
-  if IsPlatformSupportedByEsdk and (not Cfg.NMEnabledIsSet) then
+  if IsEsdkDllLoaded and (not Cfg.NMEnabledIsSet) then
   begin
     with TNodeMavenConsentDlg.Create(self) do
     begin
@@ -893,7 +893,7 @@ procedure TMainForm.ActivateNMMenuItemClick(Sender: TObject);
 var
     EsdkRes:esdk_result;
 begin
-  if not IsPlatformSupportedByEsdk then
+  if not IsEsdkDllLoaded then
     exit;
 
   //партнёрка, запрос разрешения
@@ -938,7 +938,7 @@ end;
 procedure TMainForm.DeativateNMMenuItemClick(Sender: TObject);
 var EsdkRes:esdk_result;
 begin
-    if not IsPlatformSupportedByEsdk then
+    if not IsEsdkDllLoaded then
     exit;
 
   cfg.NMEnabled:=false;
@@ -1071,7 +1071,7 @@ end;
 
 procedure TMainForm.OptionsSubMenuClick(Sender: TObject);
 begin
-  if not IsPlatformSupportedByEsdk then
+  if not IsEsdkDllLoaded then
   begin
     ActivateNMMenuItem.Visible:=false;
     DeativateNMMenuItem.Visible:=false;
@@ -1107,7 +1107,7 @@ procedure TMainForm.FormDestroy(Sender: TObject);
 var EsdkRes:esdk_result;
 begin
   // вырубаем nodemaven sdk
-  {if IsPlatformSupportedByEsdk then  //не обязательно
+  {if IsEsdkDllLoaded then  //не обязательно
   begin   }
     if Assigned(sdk) then
     begin
@@ -2785,7 +2785,7 @@ var
   dir:{string} UnicodeString;
   dirUtf8: UTF8String;
 begin
-  if not IsPlatformSupportedByEsdk then
+  if not IsEsdkDllLoaded then
     exit;
 
 
@@ -2872,17 +2872,16 @@ begin
 
     if assigned(sdk) and cfg.NMEnabled then
     begin
+      if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+        msgs.append('esdk_status_json: ' + PAnsiChar(@Buf[0]));
+      while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
+        msgs.Append('esdk_events_next: ' + PAnsiChar(@Buf[0]));
 
-    if esdk_status_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
-      msgs.append('esdk_status_json: ' + PAnsiChar(@Buf[0]));
-    while esdk_events_next(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK do
-      msgs.Append('esdk_events_next: ' + PAnsiChar(@Buf[0]));
+      if esdk_stats_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
+        msgs.append('esdk_stats_json: ' + PAnsiChar(@Buf[0]));
     end
     else
-    msgs.append('-----');
-
-    if esdk_stats_json(sdk, @Buf[0], SizeOf(Buf), @need) = ESDK_OK then
-      msgs.append('esdk_stats_json: ' + PAnsiChar(@Buf[0]));
+      msgs.append('-----');
 
     ShowMessage(msgs.Text);
     DebugLn(msgs.text);
