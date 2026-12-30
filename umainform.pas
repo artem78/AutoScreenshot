@@ -769,6 +769,7 @@ begin
   debugln(['bits: ', {$IF defined(CPU64)}64{$ElseIf defined(CPU32)}32{$Else}'???'{$ENDIF}]);
   DebugLn('OS:', OSInfo);
   debugln('ESDK supports current platform: ', dbgs(IsPlatformSupportedByEsdk));
+  debugln('ESDK lib loaded: ', dbgs(IsEsdkDllLoaded));
   DebugMonitors();
   debugln();
   DebugLn('Initializing...');
